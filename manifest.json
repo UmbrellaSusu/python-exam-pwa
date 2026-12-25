@@ -1,0 +1,25 @@
+{
+  "name": "Python 期末不挂科刷题小程序",
+  "short_name": "Python不挂科",
+  "description": "Python 期末 100 分双卷模拟考（卷一52+卷二48）、45题专项刷题与考前保命口诀，支持 iPhone Safari 完全离线使用。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f2f4f8",
+  "theme_color": "#007aff",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
