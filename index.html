@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Python不挂科" />
+<meta name="format-detection" content="telephone=no" />
+<meta name="theme-color" content="#007aff" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+<title>Python期末不挂科 · iPhone离线刷题小程序</title>
+<style>
+  :root {
+    --bg: #f2f4f8;
+    --card: #ffffff;
+    --surface: #f7f9fc;
+    --text: #111827;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --primary: #007aff;
+    --primary-fg: #ffffff;
+    --primary-soft: rgba(0, 122, 255, 0.11);
+    --ok: #10b981;
+    --ok-soft: rgba(16, 185, 129, 0.13);
+    --bad: #ef4444;
+    --bad-soft: rgba(239, 68, 68, 0.12);
+    --warn: #f59e0b;
+    --warn-soft: rgba(245, 158, 11, 0.15);
+    --code-bg: #1c2230;
+    --code-fg: #e8edf7;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b0f17;
+      --card: #151b26;
+      --surface: #1d2534;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #2a3447;
+      --primary: #3b9cff;
+      --primary-fg: #ffffff;
+      --primary-soft: rgba(59, 156, 255, 0.18);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.16);
+      --bad: #f87171;
+      --bad-soft: rgba(248, 113, 113, 0.16);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.18);
+      --code-bg: #0f141e;
+      --code-fg: #e5ecf6;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0b0f17;
+    --card: #151b26;
+    --surface: #1d2534;
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --border: #2a3447;
+    --primary: #3b9cff;
+    --primary-fg: #ffffff;
+    --primary-soft: rgba(59, 156, 255, 0.18);
+    --ok: #34d399;
+    --ok-soft: rgba(52, 211, 153, 0.16);
+    --bad: #f87171;
+    --bad-soft: rgba(248, 113, 113, 0.16);
+    --warn: #fbbf24;
+    --warn-soft: rgba(251, 191, 36, 0.18);
+    --code-bg: #0f141e;
+    --code-fg: #e5ecf6;
+    --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Text", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+  }
+
+  /* Top App Bar */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: calc(10px + var(--safe-top)) 14px 10px;
+  }
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .brand {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-tools {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .pill.timer {
+    background: var(--primary-soft);
+    border-color: transparent;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  /* Segmented Control (iOS style) */
+  .seg-wrap {
+    max-width: 720px;
+    margin: 10px auto 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    background: var(--surface);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 8px 4px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .seg-btn.active {
+    background: var(--card);
+    color: var(--primary);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Main Container */
+  .main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 14px 14px calc(92px + var(--safe-bottom));
+  }
+  .hidden { display: none !important; }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .card.ok { border-color: var(--ok); }
+  .card.bad { border-color: var(--bad); }
+
+  .meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .tag.neutral {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .flag-btn {
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .flag-btn.flagged {
+    background: var(--warn-soft);
+    border-color: var(--warn);
+    color: var(--warn);
+  }
+
+  .q-text {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.6;
+    margin-bottom: 12px;
+    word-break: break-word;
+  }
+
+  /* Code Blocks */
+  pre {
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--code-bg);
+    color: var(--code-fg);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    line-height: 1.6;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    tab-size: 4;
+  }
+  code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    background: var(--surface);
+    color: var(--bad);
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-size: 0.9em;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+
+  /* MCQ Options (Thumb-friendly 48px+ targets) */
+  .opt-list { display: flex; flex-direction: column; gap: 10px; }
+  .opt-btn {
+    width: 100%;
+    min-height: 50px;
+    text-align: left;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.5;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    cursor: pointer;
+    transition: border-color 0.12s, background 0.12s;
+  }
+  .opt-btn:active { transform: scale(0.99); }
+  .opt-letter {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    margin-top: 1px;
+  }
+  .opt-btn.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .opt-btn.selected .opt-letter { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .opt-btn.correct { border-color: var(--ok); background: var(--ok-soft); }
+  .opt-btn.correct .opt-letter { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .opt-btn.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .opt-btn.wrong .opt-letter { background: var(--bad); border-color: var(--bad); color: #fff; }
+
+  /* Inputs (16px prevents iOS Safari auto-zoom!) */
+  .input-group { margin-bottom: 10px; }
+  .input-label { font-size: 13.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px; display: block; }
+  .text-input {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    font-size: 16px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, "PingFang SC", monospace;
+    border-radius: 11px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .text-input:focus { outline: none; border-color: var(--primary); background: var(--card); }
+
+  /* iPhone Python Symbol Helper Bar */
+  .sym-bar {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 2px 4px;
+    margin-top: 2px;
+  }
+  .sym-btn {
+    flex-shrink: 0;
+    min-height: 34px;
+    padding: 0 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--primary);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .sym-btn:active { background: var(--primary-soft); }
+
+  /* Feedback Box */
+  .fb {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+  .fb.ok { background: var(--ok-soft); border-left: 4px solid var(--ok); }
+  .fb.bad { background: var(--bad-soft); border-left: 4px solid var(--bad); }
+  .fb-line { margin-bottom: 6px; }
+  .override-btn {
+    margin-top: 6px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  /* Buttons */
+  .btn {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+  .btn.sm { min-height: 36px; padding: 0 12px; font-size: 13.5px; border-radius: 10px; }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+
+  /* Bottom Fixed Thumb Bar (Exam Mode) */
+  .bottom-bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 35;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    padding: 10px 14px calc(10px + var(--safe-bottom));
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+  }
+  .bottom-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1.25fr 1fr;
+    gap: 8px;
+  }
+
+  /* Bottom Sheet Modal (Answer Sheet Drawer) */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .sheet-modal {
+    width: 100%;
+    max-width: 720px;
+    max-height: 78vh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    background: var(--card);
+    border-radius: 20px 20px 0 0;
+    padding: 16px 16px calc(20px + var(--safe-bottom));
+  }
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .sheet-group-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 12px 0 8px;
+  }
+  .sheet-nums {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+    gap: 8px;
+  }
+  .num-btn {
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .num-btn.ans { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .num-btn.flg { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+  .num-btn.ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .num-btn.bad { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+  .num-btn.cur { box-shadow: 0 0 0 2.5px var(--primary); }
+
+  /* Score Dashboard */
+  .score-num { font-size: 36px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .score-num.pass { color: var(--ok); }
+  .score-num.fail { color: var(--bad); }
+  .bar-wrap { height: 8px; border-radius: 999px; background: var(--surface); overflow: hidden; margin-top: 4px; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+  .bar-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+  @media (min-width: 560px) { .bar-grid { grid-template-columns: 1fr 1fr; } }
+
+  /* Filter strip */
+  .filter-strip {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    margin-bottom: 12px;
+  }
+  .chip {
+    flex-shrink: 0;
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+  /* Cheatsheet */
+  .cs-title { font-size: 16px; font-weight: 800; color: var(--primary); margin: 0 0 8px; }
+  .cs-list { margin: 0; padding-left: 18px; font-size: 14.5px; }
+  .cs-list li { margin-bottom: 7px; }
+  .mini-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+  .mini-table th, .mini-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+  .mini-table th { background: var(--surface); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-row">
+    <div class="brand">Python 期末不挂科</div>
+    <div class="header-tools">
+      <button type="button" id="timerPill" class="pill timer" onclick="toggleTimer()">90:00</button>
+      <button type="button" id="themeBtn" class="pill" onclick="toggleTheme()" aria-label="切换深浅色">护眼</button>
+    </div>
+  </div>
+  <div class="seg-wrap">
+    <button type="button" id="seg-exam" class="seg-btn active" onclick="switchMode('exam')">100分模考</button>
+    <button type="button" id="seg-practice" class="seg-btn" onclick="switchMode('practice')">专项刷题</button>
+    <button type="button" id="seg-cheat" class="seg-btn" onclick="switchMode('cheat')">保命口诀</button>
+  </div>
+</header>
+
+<main class="main">
+  <div id="pwaTip" class="card" style="padding:11px 14px; background:var(--primary-soft); border-color:var(--primary); display:flex; align-items:center; justify-content:space-between; gap:10px;">
+  <div id="pwaTipText" style="font-size:13px; font-weight:700; color:var(--primary); line-height:1.5;">正在准备离线缓存…</div>
+  <button type="button" class="pill" style="height:28px; font-size:12px;" onclick="document.getElementById('pwaTip').classList.add('hidden')">知道了</button>
+</div>
+  <!-- MODE 1: EXAM -->
+  <div id="view-exam">
+    <div id="scoreCard" class="card hidden"></div>
+    <div class="card" style="padding:12px 14px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+        <div style="font-size:13.5px; font-weight:700;" id="examTopStatus">已答 0 / 35 题（卷一52+卷二48）</div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" id="submitTopBtn" class="btn primary sm" onclick="submitExam()">交卷</button>
+          <button type="button" class="btn sm" onclick="resetExam()">重做</button>
+        </div>
+      </div>
+    </div>
+    <div id="examCardHost"></div>
+  </div>
+
+  <!-- MODE 2: PRACTICE -->
+  <div id="view-practice" class="hidden">
+    <div class="card" style="padding:12px 14px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+        <span style="font-size:14px; font-weight:800;">即答即批 · 45 题（含题库 10 大原题陷阱）</span>
+        <span class="tag" id="practiceCountTag">0/0</span>
+      </div>
+    </div>
+    <div class="filter-strip" id="topicStrip"></div>
+    <div id="practiceHost"></div>
+  </div>
+
+  <!-- MODE 3: CHEATSHEET -->
+  <div id="view-cheat" class="hidden">
+    <div class="card">
+      <h2 class="cs-title">1. 分支结构必杀口诀（Q175–199）</h2>
+      <ul class="cs-list">
+        <li><strong>只进第一扇门</strong>：<code>if-elif</code> 自上而下只进第一个为真的分支（先写 <code>&gt;=60</code> 输 80 变及格！）。</li>
+        <li><strong>字符串逐位比大小</strong>：<code>"" &lt; " " &lt; "0"~"9" &lt; "A"~"Z" &lt; "a"~"z"</code>（小写更大，<code>'9' &gt; '100'</code> 为 <code>True</code>）。</li>
+        <li><strong>比较雷区</strong>：<code>2 &gt; '02'</code> 报 <code>TypeError</code>；<code>0.1+0.2 == 0.3</code> 为 <code>False</code>；空格串 <code>' '</code> 为真。</li>
+        <li><strong>三元表达式</strong>：<code>成立值 if 条件 else 不成立值</code>；<code>A or B</code> 左侧为真时触发短路不算右侧。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 class="cs-title">2. 循环、终止与 random（Q200–253）</h2>
+      <ul class="cs-list">
+        <li><strong><code>break</code></strong> 只跳<strong>最内层</strong>循环且<strong>跳过 <code>else</code></strong>；<strong><code>continue</code></strong> 只跳本轮且<strong>照进 <code>else</code></strong>。</li>
+        <li><strong><code>range(a, b, step)</code></strong> 永远左闭右开，参数必须整数；三位奇数 <code>range(101, 1000, 2)</code>。</li>
+        <li><strong>三大死坑</strong>：<code>continue</code> 跳过 <code>k+=1</code> 死循环（Q231）；<code>for</code> 内改 <code>i+=1</code> 影响结束后的 <code>i</code>（Q243）；<code>w.replace()</code> 不赋值原串不变（Q240）。</li>
+        <li><strong><code>random</code></strong>：<strong>梅森旋转算法</strong>；<code>randint(a,b)</code> / <code>uniform(a,b)</code> 含两端；<code>getrandbits(k)</code> 产 k 比特整数。</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2 class="cs-title">3. 报错与异常处理（Q338–353）</h2>
+      <ul class="cs-list">
+        <li><strong>唯一顺序</strong>：<code>try</code> → <code>except</code> → <code>else</code>（无错走）→ <code>finally</code>（必走）。</li>
+        <li><strong>不回跳</strong>：捕获后直接跳到整个 <code>try</code> 后面，绝不回到出错行（Q349）。</li>
+        <li><strong>抓错类型照样崩</strong>：<code>print(b)</code> 报 <code>NameError</code>，写 <code>except SyntaxError:</code> 抓不住（Q345）。</li>
+      </ul>
+      <table class="mini-table">
+        <tr><th>报错名</th><th>触发场景</th></tr>
+        <tr><td><code>SyntaxError</code></td><td>语法错（漏冒号、中文标点）</td></tr>
+        <tr><td><code>NameError</code></td><td>变量未定义 <code>print(b)</code></td></tr>
+        <tr><td><code>TypeError</code></td><td>类型错 <code>'a'+1</code>、<code>2&gt;'02'</code>、列表做键</td></tr>
+        <tr><td><code>ValueError</code></td><td>值非法 <code>int("3.2")</code>、<code>int("abc")</code></td></tr>
+        <tr><td><code>IndexError</code> / <code>KeyError</code></td><td>下标越界 / 字典缺键</td></tr>
+        <tr><td><code>ZeroDivisionError</code></td><td>除以 0（<code>1/0</code>）</td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2 class="cs-title">4. 列表 / 元组 / 字典 / 集合（Q254–414）</h2>
+      <table class="mini-table">
+        <tr><th>类型</th><th>空 / 单元素</th><th>可变</th><th>核心坑点</th></tr>
+        <tr><td><code>list</code></td><td><code>[]</code> / <code>[1]</code></td><td>可变</td><td><code>sort/append/reverse</code> 返 <code>None</code>；边遍历边删只出一半</td></tr>
+        <tr><td><code>tuple</code></td><td><code>()</code> / <code>(8,)</code></td><td>不可变</td><td>逗号定生死；函数多返回值打包为元组</td></tr>
+        <tr><td><code>dict</code></td><td><code>{}</code></td><td>可变</td><td>键必须不可变；<code>values()</code> 是视图非列表；<code>max(d)</code> 看键</td></tr>
+        <tr><td><code>set</code></td><td><strong><code>set()</code></strong></td><td>可变</td><td>无序去重禁切片；<code>&amp; | - ^</code>；无交集 <code>isdisjoint()</code></td></tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2 class="cs-title">5. 卷二程序填空 6 大万能套空</h2>
+<pre><code># 1. 水仙花 / 拆数位
+a = n // 100; b = n // 10 % 10; c = n % 10
+# 通用: while n &gt; 0: d = n % 10; n //= 10
+
+# 2. 素数判断 (for-else)
+for i in range(2, int(n**0.5) + 1):
+    if n % i == 0: break
+else: print(n)
+
+# 3. 字典词频 + Top-N 降序
+d[w] = d.get(w, 0) + 1
+res = sorted(d.items(), key=lambda x: x[1], reverse=True)
+
+# 4. 键值互换 / 保序去重 / 共同因子
+stb[it[1]] = it[0]
+if num not in res: res.append(num)
+if m % i == 0 and n % i == 0: print(i)</code></pre>
+    </div>
+  </div>
+</main>
+
+<!-- Bottom Thumb Bar (Exam Mode Only) -->
+<div class="bottom-bar" id="bottomBar">
+  <div class="bottom-inner">
+    <button type="button" id="prevBtn" class="btn" onclick="moveExam(-1)">上一题</button>
+    <button type="button" id="sheetBtn" class="btn" onclick="openSheet()">答题卡 1/35</button>
+    <button type="button" id="nextBtn" class="btn primary" onclick="nextOrSubmit()">下一题</button>
+  </div>
+</div>
+
+<!-- Answer Sheet Drawer Modal -->
+<div id="sheetModal" class="modal-backdrop hidden" onclick="if(event.target===this) closeSheet()">
+  <div class="sheet-modal">
+    <div class="sheet-head">
+      <strong style="font-size:16px;">答题卡（点击直达）</strong>
+      <button type="button" class="pill" onclick="closeSheet()">关闭</button>
+    </div>
+    <div style="font-size:12px; color:var(--muted); display:flex; gap:12px; flex-wrap:wrap; margin-bottom:6px;">
+      <span>蓝=已答</span><span>黄=标疑</span><span>绿=答对</span><span>红=答错</span>
+    </div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<script>
+// ==================== DATA ====================
+const EXAM_ITEMS = [
+  // Paper 1 - MCQ (16 * 2 = 32)
+  { id:"E1", paper:1, sec:"单选", num:1, type:"mcq", pts:2, topic:"基础与函数",
+    q:"Python 源文件的默认字符编码以及 Python 内部字符串的编码方式分别是（ ）。",
+    opts:["ASCII 和 UTF-8","UTF-8 和 Unicode","GBK 和 UTF-8","Unicode 和 ASCII"],
+    ans:"B", exp:"Python 3 源文件默认 UTF-8，内部字符串采用 Unicode（中英文长度均为 1）。" },
+  { id:"E2", paper:1, sec:"单选", num:2, type:"mcq", pts:2, topic:"基础与函数",
+    q:"关于 turtle 绘图库，以下说法【错误】的是（ ）。",
+    opts:["画布坐标系原点默认位于窗口正中心","绝对角度 0° 方向为画布正右方","turtle.circle(-90, 90) 绘制弧线时，圆心位于海龟前进方向的左侧","turtle.penup() 可以简写为 turtle.pu()"],
+    ans:"C", exp:"半径为负时圆心在海龟前进方向的【右侧】（正左负右，Q171）。" },
+  { id:"E3", paper:1, sec:"单选", num:3, type:"mcq", pts:2, topic:"循环与终止",
+    q:"若要生成一个闭区间 [1, 10] 内的随机整数（包含 1 和 10），应调用（ ）。",
+    opts:["random.randrange(1, 10)","random.randint(1, 10)","random.uniform(1, 10)","random.getrandbits(10)"],
+    ans:"B", exp:"randint(1, 10) 包含两端；randrange 不含右端；uniform 返回小数（Q204）。" },
+  { id:"E4", paper:1, sec:"单选", num:4, type:"mcq", pts:2, topic:"基础与函数",
+    q:"关于 Python 函数，以下说法【错误】的是（ ）。",
+    opts:["函数体中没有 return 语句时，默认返回 None","语句 return a, b 返回值的数据类型是元组","将代码封装成函数可以显著提高程序的运行速度","函数名本身可以赋值给其他变量"],
+    ans:"C", exp:"函数用于代码复用与模块化，不能提高程序运行速度（Q418）。" },
+  { id:"E5", paper:1, sec:"单选", num:5, type:"mcq", pts:2, topic:"分支结构",
+    q:"以下表达式运算结果为 True 的是（ ）。",
+    opts:["'Hello' > 'hello'","0.1 + 0.2 == 0.3","'9' > '100'","all(['', ' '])"],
+    ans:"C", exp:"字符串逐位比编码，'9' > '1' 直接为 True；其余三项均为 False。" },
+  { id:"E6", paper:1, sec:"单选", num:6, type:"mcq", pts:2, topic:"分支结构",
+    q:"执行以下代码后，变量 res 的值是（ ）。",
+    code:"x = 85\nif x >= 60:\n    res = 'C'\nelif x >= 80:\n    res = 'B'\nelse:\n    res = 'A'",
+    opts:["'A'","'B'","'C'","程序报错"],
+    ans:"C", exp:"if-elif 自上而下只进第一个为真的分支，85 >= 60 命中后直接跳过后面（Q185）。" },
+  { id:"E7", paper:1, sec:"单选", num:7, type:"mcq", pts:2, topic:"分支结构",
+    q:"执行以下哪条表达式会引发 TypeError 异常（ ）。",
+    opts:["1 if 5 > 3 else 0","'a' < 'b'","2 > '02'","pow(-1, 0.5)"],
+    ans:"C", exp:"数字和字符串不能比大小，直接报 TypeError（Q189）；pow(-1, 0.5) 返回复数不报错。" },
+  { id:"E8", paper:1, sec:"单选", num:8, type:"mcq", pts:2, topic:"循环与终止",
+    q:"执行以下代码的输出结果是（ ）。",
+    code:"for i in range(3):\n    if i == 1:\n        continue\nelse:\n    print(\"OK\")",
+    opts:["OK","无任何输出","1","SyntaxError"],
+    ans:"A", exp:"continue 不中断循环，正常跑完必定执行 else 输出 OK（Q209）。" },
+  { id:"E9", paper:1, sec:"单选", num:9, type:"mcq", pts:2, topic:"循环与终止",
+    q:"执行以下代码后，变量 s 的最终值是（ ）。",
+    code:"s = 0\nfor i in range(3):\n    for j in range(3):\n        if j == 1:\n            break\n        s += 1",
+    opts:["1","3","6","9"],
+    ans:"B", exp:"break 只跳出最内层循环，外层 3 轮每轮 j=0 时 s 加 1，共得 3。" },
+  { id:"E10", paper:1, sec:"单选", num:10, type:"mcq", pts:2, topic:"循环与终止",
+    q:"执行以下代码后，变量 w 的值是（ ）。",
+    code:"w = \"abc123\"\nfor c in w:\n    if c.isdigit():\n        w.replace(c, \"\")",
+    opts:["'abc'","'123'","'abc123'","''"],
+    ans:"C", exp:"字符串不可变，w.replace() 没重新赋值给 w，原串不变（Q240）。" },
+  { id:"E11", paper:1, sec:"单选", num:11, type:"mcq", pts:2, topic:"报错与异常",
+    q:"关于 Python 异常处理机制，以下说法【错误】的是（ ）。",
+    opts:["完整顺序为 try → except → else → finally","当 try 块未发生异常时，会执行 else 块","无论是否发生异常，finally 块都会执行","except 捕获异常后，程序会自动回到出错语句处继续执行"],
+    ans:"D", exp:"捕获后不会回跳到出错行，而是继续执行整个 try 结构之后的代码（Q349）。" },
+  { id:"E12", paper:1, sec:"单选", num:12, type:"mcq", pts:2, topic:"报错与异常",
+    q:"执行语句 int('100/2') 时，Python 抛出的异常类型是（ ）。",
+    opts:["ZeroDivisionError","ValueError","TypeError","SyntaxError"],
+    ans:"B", exp:"'100/2' 不是合法整数字符串，int() 转换失败抛 ValueError。" },
+  { id:"E13", paper:1, sec:"单选", num:13, type:"mcq", pts:2, topic:"列表元组字典",
+    q:"已知 ls = [3, 1, 2]，执行 a = ls.sort() 后，a 和 ls 的值分别是（ ）。",
+    opts:["[1, 2, 3] 和 [1, 2, 3]","None 和 [1, 2, 3]","[1, 2, 3] 和 [3, 1, 2]","None 和 [3, 1, 2]"],
+    ans:"B", exp:"ls.sort() 原地升序修改列表并返回 None。" },
+  { id:"E14", paper:1, sec:"单选", num:14, type:"mcq", pts:2, topic:"列表元组字典",
+    q:"以下数据类型或对象中，【不能】作为 Python 字典键（key）的是（ ）。",
+    opts:["100","'name'","(1, 2)","[1, 2]"],
+    ans:"D", exp:"字典键必须不可变，列表 [1, 2] 可变不可哈希（Q354/Q357）。" },
+  { id:"E15", paper:1, sec:"单选", num:15, type:"mcq", pts:2, topic:"列表元组字典",
+    q:"已知字典 d = {'b': 10, 'a': 30, 'c': 20}，以下说法正确的是（ ）。",
+    opts:["d.values() 返回值类型是 list","max(d) 返回值是 30","max(d) 返回值是 'c'","30 in d 返回值是 True"],
+    ans:"C", exp:"max(d) 和 in 默认按键操作；d.values() 返回视图对象 dict_values（Q374/Q401）。" },
+  { id:"E16", paper:1, sec:"单选", num:16, type:"mcq", pts:2, topic:"列表元组字典",
+    q:"已知集合 s1 = {1, 2, 3}，s2 = {3, 4, 5}，以下表达式结果【错误】的是（ ）。",
+    opts:["s1 & s2 的结果是 {3}","s1 - s2 的结果是 {1, 2}","s1.isdisjoint(s2) 的结果是 True","len(s1 | s2) 的结果是 5"],
+    ans:"C", exp:"s1 与 s2 有共同元素 3，故 isdisjoint 返回 False（Q412）。" },
+
+  // Paper 1 - Short Blanks (10 * 2 = 20)
+  { id:"E17", paper:1, sec:"短填空", num:1, type:"blank", pts:2, topic:"基础与函数",
+    q:"在 IDLE 文件编辑模式下，运行当前 Python 程序的快捷键是：",
+    syms:["F5","Ctrl+R","Enter"], accept:["f5"], show:"F5", exp:"IDLE 文件编辑窗口运行快捷键为 F5。" },
+  { id:"E18", paper:1, sec:"短填空", num:2, type:"blank", pts:2, topic:"基础与函数",
+    q:"表达式 \"{:*^7}\".format(\"py\") 的输出结果是（可不带引号）：",
+    syms:["*","py"], accept:["**py***","'**py***'","\"**py***\""], show:"**py***", exp:"宽 7 居中对齐，剩 5 个 * 时左 2 右 3。" },
+  { id:"E19", paper:1, sec:"短填空", num:3, type:"blank", pts:2, topic:"基础与函数",
+    q:"表达式 math.ceil(-4.5) 的计算结果是：",
+    syms:["-","4","5"], accept:["-4"], show:"-4", exp:"ceil 向上（正无穷方向）取整，-4.5 向上取整为 -4。" },
+  { id:"E20", paper:1, sec:"短填空", num:4, type:"blank", pts:2, topic:"循环与终止",
+    q:"random 库生成伪随机数所采用的底层算法名称是：",
+    syms:["梅森旋转算法"], accept:["梅森旋转算法","梅森旋转","mersennetwister"], show:"梅森旋转算法", exp:"题库高频概念原题（Q221/Q223）。" },
+  { id:"E21", paper:1, sec:"短填空", num:5, type:"blank", pts:2, topic:"基础与函数",
+    q:"若要使 print() 连续输出在同一行且用逗号隔开、末尾不换行，应将关键字参数 end 设为：",
+    syms:["','","\",\"",","], accept:["','","\",\"",",","end=','","end=\",\""], show:"',' 或 \",\"", exp:"print(..., end=',') 把默认换行改为逗号。" },
+  { id:"E22", paper:1, sec:"短填空", num:6, type:"blank", pts:2, topic:"列表元组字典",
+    q:"创建一个空集合必须写成（不能写成 {}）：",
+    syms:["set()","{}","()","[]"], accept:["set()"], show:"set()", exp:"{} 是空字典，空集合只能用 set()。" },
+  { id:"E23", paper:1, sec:"短填空", num:7, type:"blank", pts:2, topic:"列表元组字典",
+    q:"创建一个只包含数字 8 的单元素元组，必须写作：",
+    syms:["(",")",",","8"], accept:["(8,)","8,"], show:"(8,)", exp:"单元素元组必须加逗号，(8) 只是整数。" },
+  { id:"E24", paper:1, sec:"短填空", num:8, type:"blank", pts:2, topic:"列表元组字典",
+    q:"已知 ls = [1, 2]，执行 ls.extend([3, 4]) 后，len(ls) 的值是：",
+    syms:["2","3","4"], accept:["4"], show:"4", exp:"extend 拆开逐个追加，ls 变为 [1,2,3,4]，长度为 4。" },
+  { id:"E25", paper:1, sec:"短填空", num:9, type:"blank", pts:2, topic:"列表元组字典",
+    q:"已知字典 d = {'x': 1, 'y': 2}，执行 d.pop('x') 的返回值是：",
+    syms:["1","2","'x'","None"], accept:["1"], show:"1", exp:"d.pop(k) 删除键并返回对应值。" },
+  { id:"E26", paper:1, sec:"短填空", num:10, type:"blank", pts:2, topic:"基础与函数",
+    q:"在函数内部修改不可变类型的全局变量，必须先用保留字声明：",
+    syms:["global","def","return","nonlocal"], accept:["global"], show:"global", exp:"修改不可变全局变量前须声明 global。" },
+
+  // Paper 2 - Code Blanks (3 * 8 = 24)
+  { id:"E27", paper:2, sec:"程序填空", num:1, type:"multiblank", pts:8, topic:"循环与终止",
+    q:"补全代码：找出并输出所有 3 位“水仙花数”（如 153 = 1³ + 5³ + 3³）：",
+    code:"for n in range(100, 1000):\n    a = n // 100\n    b = ____(1)____\n    c = n % 10\n    if ____(2)____:\n        print(n, end=\" \")",
+    syms:["n","//","%","10","100","**3","+","==","a","b","c"],
+    blanks:[
+      { label:"空 (1)", pts:4, accept:["n//10%10","(n//10)%10","n%100//10","(n%100)//10","int(n/10)%10"], show:"n // 10 % 10（或 n % 100 // 10）" },
+      { label:"空 (2)", pts:4, accept:["a**3+b**3+c**3==n","n==a**3+b**3+c**3","a*a*a+b*b*b+c*c*c==n","pow(a,3)+pow(b,3)+pow(c,3)==n"], show:"a**3 + b**3 + c**3 == n" }
+    ],
+    exp:"十位是 n // 10 % 10（或 n % 100 // 10）；立方和判断写 a**3 + b**3 + c**3 == n。" },
+  { id:"E28", paper:2, sec:"程序填空", num:2, type:"multiblank", pts:8, topic:"列表元组字典",
+    q:"补全代码：统计英文句子词频，按次数从高到低输出前 2 名（预期 [('python', 3), ('is', 2)]）：",
+    code:"text = \"python is easy python is fun python\"\nd = {}\nfor w in text.split():\n    d[w] = ____(3)____\nitems = sorted(d.items(), key=____(4)____, reverse=True)\nprint(items[:2])",
+    syms:["d.get(","w",", 0) + 1","lambda x: ","x[1]","x[0]"],
+    blanks:[
+      { label:"空 (3)", pts:4, accept:["d.get(w,0)+1"], show:"d.get(w, 0) + 1" },
+      { label:"空 (4)", pts:4, accept:["lambdax:x[1]"], show:"lambda x: x[1]" }
+    ],
+    exp:"词频统计万能公式 d.get(w, 0) + 1；按字典项的值排序用 lambda x: x[1]（Q399/Q411）。" },
+  { id:"E29", paper:2, sec:"程序填空", num:3, type:"multiblank", pts:8, topic:"报错与异常",
+    q:"补全代码：将列表 raw 中能转为整数的元素提取并保序去重（预期 [10, 20, 30]）：",
+    code:"raw = [\"10\", \"abc\", \"20\", \"10\", \"30\", \"2.5\"]\nres = []\nfor item in raw:\n    try:\n        num = int(item)\n    except ____(5)____:\n        continue\n    if ____(6)____:\n        res.append(num)\nprint(res)",
+    syms:["ValueError","TypeError","Exception","num","not in","in","res"],
+    blanks:[
+      { label:"空 (5)", pts:4, accept:["valueerror","exception"], show:"ValueError（写 Exception 也可）" },
+      { label:"空 (6)", pts:4, accept:["numnotinres","not(numinres)","notnuminres"], show:"num not in res" }
+    ],
+    exp:"int('abc') 和 int('2.5') 均抛出 ValueError；保序去重判断 num not in res。" },
+
+  // Paper 2 - Output Prediction (6 * 4 = 24)
+  { id:"E30", paper:2, sec:"写结果", num:1, type:"output", pts:4, topic:"循环与终止",
+    q:"写出下面程序的准确输出结果：",
+    code:"s = 0\nfor i in range(1, 6):\n    if i == 3:\n        continue\n    s += i\n    i += 10\nelse:\n    s += 1\nprint(s, i)",
+    syms:[" ","13","15","12","5"], accept:["13 15","13,15"], show:"13 15",
+    exp:"i 取 1,2,4,5 累加得 12；最后一轮 i=5 加 10 变 15；未 break 进 else 再给 s 加 1 得 13（Q243 变式）。" },
+  { id:"E31", paper:2, sec:"写结果", num:2, type:"output", pts:4, topic:"基础与函数",
+    q:"写出下面程序的准确输出结果：",
+    code:"s = 5\ndef calc(n):\n    global s\n    for i in range(1, n):\n        s += i\n    return s\nprint(s, calc(4))",
+    syms:[" ","5","11","15"], accept:["5 11","5,11"], show:"5 11",
+    exp:"print 从左到右求值：先取旧 s=5，再调 calc(4) 给全局 s 加上 1+2+3=6 得 11。" },
+  { id:"E32", paper:2, sec:"写结果", num:3, type:"output", pts:4, topic:"列表元组字典",
+    q:"写出下面程序的准确输出结果（注意逗号！）：",
+    code:"nums = [4, 1, 7, 9, 5, 2]\nfor x in nums:\n    m = max(nums)\n    print(m, end=\",\")\n    nums.remove(m)",
+    syms:[",","9","7","5","4","2","1"], accept:["9,7,5,"], show:"9,7,5,",
+    exp:"边遍历列表边 remove 导致缩容：只跑 3 轮就越界提前停下，且末尾有逗号（Q323 变式）。" },
+  { id:"E33", paper:2, sec:"写结果", num:4, type:"output", pts:4, topic:"列表元组字典",
+    q:"写出下面程序的准确输出结果：",
+    code:"ls = list(range(6))\nls[-1:1:-2] = [\"A\", \"B\"]\nprint(ls)",
+    syms:["[","]",", ","'A'","'B'","0","1","2","3","4","5"], accept:["[0,1,2,'B',4,'A']","[0,1,2,\"B\",4,\"A\"]"], show:"[0, 1, 2, 'B', 4, 'A']",
+    exp:"ls[-1:1:-2] 倒序选中索引 5 和 3（不含 1），依次填入 'A' 和 'B'（Q336 变式）。" },
+  { id:"E34", paper:2, sec:"写结果", num:5, type:"output", pts:4, topic:"列表元组字典",
+    q:"写出下面程序的准确输出结果：",
+    code:"d = {'a': '1', 'e': '2', 'o': '3'}\nword = \"AppleOne\"\nout = \"\"\nfor ch in word:\n    out += d.get(ch, ch)\nprint(out)",
+    syms:["Appl","2","On","1","3"], accept:["Appl2On2"], show:"Appl2On2",
+    exp:"字典只存了小写键，大写 'A' 和 'O' 查不到保持原样，两个 'e' 变 '2'（Q403 变式）。" },
+  { id:"E35", paper:2, sec:"写结果", num:6, type:"output", pts:4, topic:"报错与异常",
+    q:"写出下面程序的准确输出结果：",
+    code:"res = \"\"\nfor x in [2, 0]:\n    try:\n        v = 10 // x\n    except ZeroDivisionError:\n        res += \"E\"\n    else:\n        res += \"S\"\n    finally:\n        res += \"F\"\nprint(res)",
+    syms:["S","F","E"], accept:["SFEF"], show:"SFEF",
+    exp:"x=2 无异常走 else+finally 得 SF；x=0 除零走 except+finally 得 EF，合为 SFEF。" }
+];
+
+// 10 Real Killer Traps from User's 588 Question Bank (Practice Mode)
+const BONUS_TRAPS = [
+  { id:"B1", type:"mcq", topic:"原题陷阱", q:"【题库原题 Q231】下面程序段的循环次数是（ ）。",
+    code:"k = 0\nwhile k < 10:\n    if k < 1:\n        continue\n    if k == 5:\n        break\n    k += 1",
+    opts:["死循环，不能确定循环次数","6","5","4"], ans:"A",
+    exp:"k=0 满足 k<1 后直接 continue 跳回 while，永远执行不到 k+=1，死循环！" },
+  { id:"B2", type:"mcq", topic:"原题陷阱", q:"【题库原题 Q243】以下程序运行结果 s 和 i 的值分别是（ ）。",
+    code:"s = 0\nfor i in range(1, 11):\n    s = s + i\n    i = i + 1\nprint(s, i)",
+    opts:["50, 12","55, 11","50, 10","55, 10"], ans:"B",
+    exp:"for 内改 i 不影响下轮取值（s=55），但最后一轮 i=10 加 1 变 11 后结束！" },
+  { id:"B3", type:"mcq", topic:"原题陷阱", q:"【题库原题 Q246】以下代码的输出结果是（ ）。",
+    code:"s = \"Pame\"\nfor i in range(len(s)):\n    print(s[-i], end=\"\")",
+    opts:["Pema","emaP","ameP","Pa"], ans:"A",
+    exp:"i=0 时 -0==0 先打 s[0]='P'，再依次打 s[-1]='e', s[-2]='m', s[-3]='a'，得 Pema！" },
+  { id:"B4", type:"mcq", topic:"原题陷阱", q:"【题库原题 Q252】盯紧缩进！以下程序的输出结果是（ ）。",
+    code:"s = 0\nfor i in range(1, 10):\n    for j in range(1, 10):\n        if i + j >= 3:\n            break\n            s += 1\nprint(s)",
+    opts:["1","0","9","编译错误"], ans:"B",
+    exp:"s += 1 缩进在 break 正下方同级，永远不可能执行到，所以 s 始终为 0！" },
+  { id:"B5", type:"mcq", topic:"原题陷阱", q:"【题库原题 Q253】以下程序的输出结果是（ ）。",
+    code:"for i in \"Nation\":\n    for k in range(2):\n        if i == 'n':\n            break\n        print(i, end=\"\")",
+    opts:["Naattiioon","NNaattiioo","aattiioonn","aattiioo"], ans:"B",
+    exp:"大小写敏感！首字母 'N' != 'n' 照打两次，末尾小写 'n' 触发 break 一次不打。" },
+  { id:"B6", type:"mcq", topic:"原题陷阱", q:"【题库原题 Q308】以下程序的输出结果是（ ）。",
+    code:"ls = [12, 44, 23, 46]\nfor i in ls:\n    if i == '44':\n        print('found it! i = ', i)\n        break\nelse:\n    print('not found it ...')",
+    opts:["found it! i = 44","not found it ...","两行都输出","无输出"], ans:"B",
+    exp:"整数 44 永远不等于字符串 '44'，未触发 break，正常结束进 else！" },
+  { id:"B7", type:"mcq", topic:"原题陷阱", q:"【题库原题 Q311】与 Q323 对比！以下程序的输出结果是（ ）。",
+    code:"ss = ['e', 'h', 'b', 's', 'l', 'p']\nfor i in range(len(ss)):\n    print(max(ss), end=',')\n    ss.remove(max(ss))",
+    opts:["s,p,l,h,e,b,","s,p,l","s,p,l,","s,p,l,h,e,b"], ans:"A",
+    exp:"range(len(ss)) 循环前已算死 6 次，所以全部 6 个都能输出，且末尾有逗号！" },
+  { id:"B8", type:"mcq", topic:"原题陷阱", q:"【题库原题 Q339】输入 3.2 回车后，输出结果是（ ）。",
+    code:"flag = 0\ntry:\n    b = int(input('请输入长度：'))\n    print(type(B))\nexcept:\n    flag = 1\n    print('请输入一个正整数：')\nprint(flag)",
+    opts:["1","<空行> 然后 1","请输入一个正整数： 然后 1","0"], ans:"C",
+    exp:"input() 返回字符串 '3.2'，int('3.2') 抛 ValueError 进 except，置 flag=1 并输出提示与 1。" },
+  { id:"B9", type:"mcq", topic:"原题陷阱", q:"【题库原题 Q345】运行以下程序，输出结果为（ ）。",
+    code:"try:\n    a = 'hello'\n    print(b)\nexcept SyntaxError:\n    print('出错啦！')",
+    opts:["b","出错啦！","hello","程序运行中断，抛出异常"], ans:"D",
+    exp:"print(b) 抛出 NameError，但 except 只抓 SyntaxError，抓不住直接中断报错！" },
+  { id:"B10", type:"mcq", topic:"原题陷阱", q:"【题库原题 Q387】以下代码的输出结果是（ ）。",
+    code:"d = {'food': {'cake': 1, 'egg': 5}}\nprint(d.get('cake', 'no this food'))",
+    opts:["food","no this food","egg","1"], ans:"B",
+    exp:"d.get() 只查最外层的键（只有 'food'），找不到返回默认值 'no this food'。" }
+];
+
+// ==================== STATE ====================
+const STORE_KEY = "py_iphone_offline_v1";
+let state = {
+  mode: "exam",
+  theme: "auto",
+  idx: 0,
+  answers: {},
+  flagged: {},
+  manualOk: {},
+  submitted: false,
+  onlyWrong: false,
+  retryIds: null,
+  pTopic: "全部",
+  pAns: {},
+  pChecked: {},
+  secs: 90 * 60,
+  running: true
+};
+let activeInputEl = null;
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) Object.assign(state, JSON.parse(raw));
+  } catch (e) {}
+}
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+// ==================== HELPERS ====================
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function norm(s, noSpace = true) {
+  let t = String(s || "").trim()
+    .replace(/，/g, ",").replace(/（/g, "(").replace(/）/g, ")")
+    .replace(/[“”]/g, '"').replace(/[‘’]/g, "'");
+  return noSpace ? t.replace(/\s+/g, "") : t.replace(/\s+/g, " ");
+}
+function isAnswered(it, map) {
+  const v = map[it.id];
+  if (it.type === "multiblank") return Array.isArray(v) && v.every(x => (x || "").trim().length > 0);
+  return typeof v === "string" && v.trim().length > 0;
+}
+function gradeOne(it, map, mOk) {
+  const v = map[it.id];
+  if (it.type === "mcq") {
+    const ok = v === it.ans;
+    return { earned: ok ? (it.pts || 0) : 0, max: it.pts || 0, fullOk: ok, autoOk: ok };
+  }
+  if (it.type === "blank") {
+    const autoOk = it.accept.includes(norm(v, true).toLowerCase());
+    const ok = autoOk || !!(mOk && mOk[it.id]);
+    return { earned: ok ? it.pts : 0, max: it.pts, fullOk: ok, autoOk };
+  }
+  if (it.type === "output") {
+    const autoOk = it.accept.some(a => norm(v, false) === norm(a, false) || norm(v, true) === norm(a, true));
+    const ok = autoOk || !!(mOk && mOk[it.id]);
+    return { earned: ok ? it.pts : 0, max: it.pts, fullOk: ok, autoOk };
+  }
+  if (it.type === "multiblank") {
+    const arr = Array.isArray(v) ? v : [];
+    let earned = 0;
+    const sub = it.blanks.map((b, bi) => {
+      const cleaned = norm(arr[bi], true).toLowerCase();
+      const lm = it.id === "E28" && bi === 1 && /^lambda([a-z_]\w*):\1\[1\]$/.test(cleaned);
+      const autoOk = b.accept.includes(cleaned) || lm;
+      const ok = autoOk || !!(mOk && mOk[it.id + ":" + bi]);
+      if (ok) earned += b.pts;
+      return { ok, autoOk, pts: b.pts };
+    });
+    return { earned, max: it.pts, fullOk: earned === it.pts, sub };
+  }
+  return { earned: 0, max: 0, fullOk: false };
+}
+
+function insertSym(sym, cardId) {
+  let el = activeInputEl;
+  if (!el || el.disabled || (cardId && el.dataset.qid !== cardId)) {
+    el = cardId ? document.querySelector(`input[data-qid="${cardId}"]`) : el;
+  }
+  if (!el || el.disabled) return;
+  const start = el.selectionStart != null ? el.selectionStart : el.value.length;
+  const end = el.selectionEnd != null ? el.selectionEnd : el.value.length;
+  el.value = el.value.slice(0, start) + sym + el.value.slice(end);
+  const pos = start + sym.length;
+  el.focus();
+  try { el.setSelectionRange(pos, pos); } catch (e) {}
+  activeInputEl = el;
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function symBarHtml(syms, cardId) {
+  if (!syms || !syms.length) return "";
+  return `<div class="sym-bar" aria-label="快捷符号">` +
+    syms.map(s => `<button type="button" class="sym-btn" onmousedown="event.preventDefault()" onclick="insertSym(${JSON.stringify(s).replace(/"/g,'&quot;')}, '${cardId}')">${esc(s)}</button>`).join("") +
+    `</div>`;
+}
+
+// ==================== THEME & TIMER ====================
+function applyTheme() {
+  if (state.theme === "dark") document.documentElement.setAttribute("data-theme", "dark");
+  else if (state.theme === "light") document.documentElement.setAttribute("data-theme", "light");
+  else document.documentElement.removeAttribute("data-theme");
+  document.getElementById("themeBtn").textContent = state.theme === "dark" ? "浅色" : "护眼";
+}
+function toggleTheme() {
+  const isDarkNow = state.theme === "dark" || (state.theme === "auto" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  state.theme = isDarkNow ? "light" : "dark";
+  applyTheme();
+  save();
+}
+function updateTimer() {
+  const m = String(Math.floor(state.secs / 60)).padStart(2, "0");
+  const s = String(state.secs % 60).padStart(2, "0");
+  const pill = document.getElementById("timerPill");
+  pill.textContent = (state.running ? "" : "暂停 ") + m + ":" + s;
+}
+function toggleTimer() {
+  if (state.submitted) return;
+  state.running = !state.running;
+  updateTimer();
+  save();
+}
+setInterval(() => {
+  if (state.mode === "exam" && state.running && !state.submitted && state.secs > 0) {
+    state.secs--;
+    updateTimer();
+  }
+}, 1000);
+
+// ==================== NAVIGATION ====================
+function switchMode(m) {
+  state.mode = m;
+  save();
+  ["exam","practice","cheat"].forEach(k => {
+    document.getElementById("view-" + k).classList.toggle("hidden", k !== m);
+    document.getElementById("seg-" + k).classList.toggle("active", k === m);
+  });
+  document.getElementById("bottomBar").classList.toggle("hidden", m !== "exam");
+  document.getElementById("timerPill").classList.toggle("hidden", m !== "exam");
+  if (m === "exam") renderExam();
+  if (m === "practice") renderPractice();
+  window.scrollTo({ top: 0 });
+}
+
+// ==================== EXAM RENDER ====================
+function getBaseExam() {
+  return state.retryIds ? EXAM_ITEMS.filter(x => state.retryIds.includes(x.id)) : EXAM_ITEMS;
+}
+function getVisibleExam() {
+  let list = getBaseExam();
+  if (state.submitted && state.onlyWrong) {
+    list = list.filter(x => !gradeOne(x, state.answers, state.manualOk).fullOk);
+  }
+  return list;
+}
+
+function renderExam() {
+  const base = getBaseExam();
+  const ansCnt = base.filter(x => isAnswered(x, state.answers)).length;
+  document.getElementById("examTopStatus").textContent =
+    `已答 ${ansCnt} / ${base.length} 题` + (state.retryIds ? "（错题重刷）" : "（卷一52+卷二48）");
+  document.getElementById("submitTopBtn").textContent = state.submitted ? "看成绩" : "交卷";
+
+  renderScore(base);
+
+  const visible = getVisibleExam();
+  const host = document.getElementById("examCardHost");
+  if (!visible.length) {
+    host.innerHTML = `<div class="card" style="text-align:center; padding:28px 16px;">
+      <div style="font-size:18px; font-weight:800; color:var(--ok); margin-bottom:10px;">太强了！当前没有错题！</div>
+      <button type="button" class="btn primary" onclick="setOnlyWrong(false)">查看全部题目</button>
+    </div>`;
+    document.getElementById("sheetBtn").textContent = "答题卡";
+    document.getElementById("prevBtn").disabled = true;
+    document.getElementById("nextBtn").disabled = true;
+    return;
+  }
+
+  if (state.idx >= visible.length) state.idx = 0;
+  const item = visible[state.idx];
+  const gr = state.submitted ? gradeOne(item, state.answers, state.manualOk) : null;
+
+  document.getElementById("sheetBtn").textContent = `答题卡 ${state.idx + 1}/${visible.length}`;
+  document.getElementById("prevBtn").disabled = state.idx === 0;
+  const nextBtn = document.getElementById("nextBtn");
+  nextBtn.disabled = false;
+  nextBtn.textContent = state.idx < visible.length - 1 ? "下一题" : (state.submitted ? "回顶部看分" : "交卷评分");
+
+  let inputHtml = "";
+  if (item.type === "mcq") {
+    const cur = state.answers[item.id] || "";
+    inputHtml = `<div class="opt-list">` + item.opts.map((txt, i) => {
+      const L = ["A","B","C","D"][i];
+      let cls = "";
+      if (state.submitted) {
+        if (L === item.ans) cls = " correct";
+        else if (cur === L) cls = " wrong";
+      } else if (cur === L) cls = " selected";
+      return `<button type="button" class="opt-btn${cls}" ${state.submitted ? "disabled" : ""} onclick="pickMcq('${item.id}','${L}')">
+        <span class="opt-letter">${L}</span><span>${esc(txt)}</span>
+      </button>`;
+    }).join("") + `</div>`;
+  } else if (item.type === "blank" || item.type === "output") {
+    const cur = state.answers[item.id] || "";
+    inputHtml = `<div class="input-group">
+      <input id="examInp0" data-qid="exam-${item.id}" type="text" class="text-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+        value="${esc(cur)}" ${state.submitted ? "disabled" : ""}
+        onfocus="activeInputEl=this"
+        oninput="setExamText('${item.id}', this.value)"
+        placeholder="${item.type === 'output' ? '填写程序输出（注意逗号/空格/大小写）' : '点击输入答案，可点下方快捷符号'}" />
+      ${!state.submitted ? symBarHtml(item.syms, "exam-" + item.id) : ""}
+    </div>`;
+  } else if (item.type === "multiblank") {
+    const arr = Array.isArray(state.answers[item.id]) ? state.answers[item.id] : ["",""];
+    inputHtml = item.blanks.map((b, bi) => `<div class="input-group">
+      <label class="input-label">${b.label}（${b.pts}分）</label>
+      <input id="examInp${bi}" data-qid="exam-${item.id}" type="text" class="text-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+        value="${esc(arr[bi] || "")}" ${state.submitted ? "disabled" : ""}
+        onfocus="activeInputEl=this"
+        oninput="setExamMulti('${item.id}', ${bi}, this.value)"
+        placeholder="填入 Python 表达式..." />
+    </div>`).join("") + (!state.submitted ? symBarHtml(item.syms, "exam-" + item.id) : "");
+  }
+
+  let fbHtml = "";
+  if (gr) {
+    let lines = "";
+    if (item.type === "mcq") {
+      lines = `<div class="fb-line"><strong>${gr.fullOk ? "回答正确 (+2分)" : "答错了"}</strong> ｜ 标准答案：<code>${item.ans}</code></div>`;
+    } else if (item.type === "blank" || item.type === "output") {
+      const ov = !gr.autoOk ? `<div><button type="button" class="override-btn" onclick="toggleManual('${item.id}')">${state.manualOk[item.id] ? "取消手动判对" : "写法等价，手动判对 (+" + item.pts + "分)"}</button></div>` : "";
+      lines = `<div class="fb-line"><strong>${gr.fullOk ? "得分 +" + gr.earned + "分" : "未得分"}</strong> ｜ 参考答案：<code>${esc(item.show)}</code>${ov}</div>`;
+    } else if (item.type === "multiblank") {
+      lines = item.blanks.map((b, bi) => {
+        const sub = gr.sub[bi];
+        const key = item.id + ":" + bi;
+        const ov = !sub.autoOk ? ` <button type="button" class="override-btn" onclick="toggleManual('${key}')">${state.manualOk[key] ? "取消判对" : "等价判对(+4分)"}</button>` : "";
+        return `<div class="fb-line">${b.label}：<strong>${sub.ok ? "正确 (+4分)" : "待核对"}</strong> ｜ <code>${esc(b.show)}</code>${ov}</div>`;
+      }).join("");
+    }
+    fbHtml = `<div class="fb ${gr.fullOk ? 'ok' : 'bad'}">${lines}<div><strong>解析：</strong>${esc(item.exp)}</div></div>`;
+  }
+
+  host.innerHTML = `<div class="card ${gr ? (gr.fullOk ? 'ok' : 'bad') : ''}">
+    <div class="meta-row">
+      <div class="tags">
+        <span class="tag">卷${item.paper === 1 ? "一" : "二"} · ${item.sec} #${item.num}</span>
+        <span class="tag neutral">${item.topic}</span>
+        <span class="tag neutral">${item.pts} 分</span>
+      </div>
+      ${!state.submitted ? `<button type="button" class="flag-btn ${state.flagged[item.id] ? 'flagged' : ''}" onclick="toggleFlag('${item.id}')">${state.flagged[item.id] ? "已标疑" : "标疑"}</button>` : ""}
+    </div>
+    <div class="q-text">${esc(item.q)}</div>
+    ${item.code ? `<pre><code>${esc(item.code)}</code></pre>` : ""}
+    ${inputHtml}
+    ${fbHtml}
+  </div>`;
+
+  activeInputEl = document.getElementById("examInp0");
+}
+
+function renderScore(base) {
+  const card = document.getElementById("scoreCard");
+  if (!state.submitted) { card.classList.add("hidden"); return; }
+  card.classList.remove("hidden");
+  let p1 = 0, p1m = 0, p2 = 0, p2m = 0, wrong = 0;
+  const topics = {};
+  base.forEach(it => {
+    const gr = gradeOne(it, state.answers, state.manualOk);
+    if (it.paper === 1) { p1 += gr.earned; p1m += gr.max; } else { p2 += gr.earned; p2m += gr.max; }
+    if (!gr.fullOk) wrong++;
+    if (!topics[it.topic]) topics[it.topic] = { e: 0, m: 0 };
+    topics[it.topic].e += gr.earned;
+    topics[it.topic].m += gr.max;
+  });
+  const tot = p1 + p2, totM = p1m + p2m, pct = totM ? Math.round(tot / totM * 100) : 0;
+  const msg = pct >= 85 ? "稳过冲击高分！" : pct >= 60 ? "已过及格线，清零错题就稳了！" : "点下方「错题重刷」把红题刷透立刻提 25+ 分！";
+
+  const bars = Object.entries(topics).map(([k, v]) => {
+    const p = Math.round(v.e / v.m * 100);
+    const col = p >= 80 ? "var(--ok)" : p >= 60 ? "var(--warn)" : "var(--bad)";
+    return `<div>
+      <div style="display:flex; justify-content:space-between; font-size:13px;"><span>${k}</span><strong>${v.e}/${v.m} (${p}%)</strong></div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:${p}%; background:${col};"></div></div>
+    </div>`;
+  }).join("");
+
+  card.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+      <div>
+        <div style="font-size:12.5px; color:var(--muted); font-weight:700;">交卷成绩报告</div>
+        <div class="score-num ${pct >= 60 ? 'pass' : 'fail'}">${tot} <span style="font-size:16px; color:var(--muted);">/ ${totM} 分</span></div>
+        <div style="font-size:13px; color:var(--muted); margin-top:4px;">
+          ${p1m ? `卷一 <strong>${p1}/${p1m}</strong>` : ""} ${p1m && p2m ? " · " : ""} ${p2m ? `卷二 <strong>${p2}/${p2m}</strong>` : ""} · 错题 <strong>${wrong} 题</strong>
+        </div>
+        <div style="font-size:14px; font-weight:700; margin-top:6px;">${msg}</div>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn sm ${state.onlyWrong ? 'primary' : ''}" onclick="setOnlyWrong(${!state.onlyWrong})">${state.onlyWrong ? "看全部" : "只看错题(" + wrong + ")"}</button>
+        ${wrong > 0 ? `<button type="button" class="btn primary sm" onclick="retryWrong()">错题重刷</button>` : ""}
+        ${state.retryIds ? `<button type="button" class="btn sm" onclick="restoreFull()">回完整100分卷</button>` : ""}
+      </div>
+    </div>
+    <div class="bar-grid">${bars}</div>
+  `;
+}
+
+function pickMcq(id, L) {
+  state.answers[id] = L;
+  save();
+  renderExam();
+}
+function setExamText(id, val) {
+  state.answers[id] = val;
+  save();
+  const base = getBaseExam();
+  const ansCnt = base.filter(x => isAnswered(x, state.answers)).length;
+  document.getElementById("examTopStatus").textContent =
+    `已答 ${ansCnt} / ${base.length} 题` + (state.retryIds ? "（错题重刷）" : "（卷一52+卷二48）");
+}
+function setExamMulti(id, bi, val) {
+  if (!Array.isArray(state.answers[id])) state.answers[id] = ["",""];
+  state.answers[id][bi] = val;
+  save();
+  const base = getBaseExam();
+  const ansCnt = base.filter(x => isAnswered(x, state.answers)).length;
+  document.getElementById("examTopStatus").textContent =
+    `已答 ${ansCnt} / ${base.length} 题` + (state.retryIds ? "（错题重刷）" : "（卷一52+卷二48）");
+}
+function toggleFlag(id) { state.flagged[id] = !state.flagged[id]; save(); renderExam(); }
+function toggleManual(key) { state.manualOk[key] = !state.manualOk[key]; save(); renderExam(); }
+function moveExam(d) {
+  const vis = getVisibleExam();
+  state.idx = Math.max(0, Math.min(vis.length - 1, state.idx + d));
+  save();
+  renderExam();
+  window.scrollTo({ top: 0 });
+}
+function nextOrSubmit() {
+  const vis = getVisibleExam();
+  if (state.idx < vis.length - 1) moveExam(1);
+  else if (state.submitted) window.scrollTo({ top: 0, behavior: "smooth" });
+  else submitExam();
+}
+function submitExam() {
+  state.submitted = true;
+  state.running = false;
+  updateTimer();
+  save();
+  renderExam();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function setOnlyWrong(v) { state.onlyWrong = v; state.idx = 0; save(); renderExam(); }
+function retryWrong() {
+  const base = getBaseExam();
+  const wIds = base.filter(it => !gradeOne(it, state.answers, state.manualOk).fullOk).map(it => it.id);
+  if (!wIds.length) return;
+  wIds.forEach(id => {
+    delete state.answers[id]; delete state.flagged[id];
+    delete state.manualOk[id]; delete state.manualOk[id+":0"]; delete state.manualOk[id+":1"];
+  });
+  state.retryIds = wIds; state.submitted = false; state.onlyWrong = false; state.idx = 0;
+  save(); renderExam();
+}
+function restoreFull() {
+  state.retryIds = null; state.submitted = false; state.onlyWrong = false; state.idx = 0;
+  save(); renderExam();
+}
+function resetExam() {
+  state.answers = {}; state.flagged = {}; state.manualOk = {};
+  state.submitted = false; state.onlyWrong = false; state.retryIds = null;
+  state.idx = 0; state.secs = 90 * 60; state.running = true;
+  updateTimer(); save(); renderExam();
+}
+
+// Answer Sheet Modal
+function openSheet() {
+  const base = getBaseExam();
+  const vis = getVisibleExam();
+  const curId = vis[state.idx] ? vis[state.idx].id : null;
+  const groups = [
+    { name: "卷一 · 单选 (32分)", items: base.filter(x => x.type === "mcq") },
+    { name: "卷一 · 短填空 (20分)", items: base.filter(x => x.type === "blank") },
+    { name: "卷二 · 程序填空 (24分)", items: base.filter(x => x.type === "multiblank") },
+    { name: "卷二 · 写结果 (24分)", items: base.filter(x => x.type === "output") }
+  ].filter(g => g.items.length);
+
+  document.getElementById("sheetBody").innerHTML = groups.map(g => {
+    const btns = g.items.map(it => {
+      let cls = "";
+      if (state.submitted) cls = gradeOne(it, state.answers, state.manualOk).fullOk ? " ok" : " bad";
+      else if (state.flagged[it.id]) cls = " flg";
+      else if (isAnswered(it, state.answers)) cls = " ans";
+      if (it.id === curId) cls += " cur";
+      return `<button type="button" class="num-btn${cls}" onclick="jumpSheet('${it.id}')">${it.num}</button>`;
+    }).join("");
+    return `<div class="sheet-group-title">${g.name}</div><div class="sheet-nums">${btns}</div>`;
+  }).join("");
+  document.getElementById("sheetModal").classList.remove("hidden");
+}
+function closeSheet() { document.getElementById("sheetModal").classList.add("hidden"); }
+function jumpSheet(id) {
+  if (state.onlyWrong) state.onlyWrong = false;
+  const vis = getVisibleExam();
+  const i = vis.findIndex(x => x.id === id);
+  if (i >= 0) state.idx = i;
+  closeSheet(); save(); renderExam(); window.scrollTo({ top: 0 });
+}
+
+// ==================== PRACTICE MODE ====================
+const ALL_PRACTICE = [...BONUS_TRAPS, ...EXAM_ITEMS];
+const P_TOPICS = ["全部","原题陷阱","分支结构","循环与终止","报错与异常","列表元组字典","基础与函数"];
+
+function renderPractice() {
+  document.getElementById("topicStrip").innerHTML = P_TOPICS.map(t => {
+    const n = t === "全部" ? ALL_PRACTICE.length : ALL_PRACTICE.filter(x => x.topic === t).length;
+    return `<button type="button" class="chip ${state.pTopic === t ? 'active' : ''}" onclick="setPTopic('${t}')">${t} (${n})</button>`;
+  }).join("");
+
+  let done = 0, ok = 0;
+  ALL_PRACTICE.forEach(it => {
+    if (state.pChecked[it.id]) { done++; if (gradeOne(it, state.pAns, null).fullOk) ok++; }
+  });
+  document.getElementById("practiceCountTag").textContent = `对 ${ok} / 做 ${done}`;
+
+  const list = state.pTopic === "全部" ? ALL_PRACTICE : ALL_PRACTICE.filter(x => x.topic === state.pTopic);
+  document.getElementById("practiceHost").innerHTML = list.map((it, i) => {
+    const ck = !!state.pChecked[it.id];
+    const gr = ck ? gradeOne(it, state.pAns, null) : null;
+    let body = "";
+    if (it.type === "mcq") {
+      const cur = state.pAns[it.id] || "";
+      body = `<div class="opt-list">` + it.opts.map((txt, oi) => {
+        const L = ["A","B","C","D"][oi];
+        let cls = "";
+        if (ck) { if (L === it.ans) cls = " correct"; else if (cur === L) cls = " wrong"; }
+        return `<button type="button" class="opt-btn${cls}" onclick="pickPMcq('${it.id}','${L}')">
+          <span class="opt-letter">${L}</span><span>${esc(txt)}</span>
+        </button>`;
+      }).join("") + `</div>`;
+    } else if (it.type === "blank" || it.type === "output") {
+      const cur = state.pAns[it.id] || "";
+      body = `<div class="input-group">
+        <input type="text" data-qid="prac-${it.id}" class="text-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+          value="${esc(cur)}" onfocus="activeInputEl=this"
+          oninput="state.pAns['${it.id}']=this.value; save();"
+          placeholder="输入答案..." />
+        ${symBarHtml(it.syms, "prac-" + it.id)}
+      </div>
+      <button type="button" class="btn primary sm" onclick="checkPOne('${it.id}')">对答案</button>`;
+    } else if (it.type === "multiblank") {
+      const arr = Array.isArray(state.pAns[it.id]) ? state.pAns[it.id] : ["",""];
+      body = it.blanks.map((b, bi) => `<div class="input-group">
+        <label class="input-label">${b.label}</label>
+        <input type="text" data-qid="prac-${it.id}" class="text-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+          value="${esc(arr[bi] || "")}" onfocus="activeInputEl=this"
+          oninput="if(!Array.isArray(state.pAns['${it.id}'])) state.pAns['${it.id}']=['','']; state.pAns['${it.id}'][${bi}]=this.value; save();"
+          placeholder="填入表达式..." />
+      </div>`).join("") + symBarHtml(it.syms, "prac-" + it.id) +
+      `<button type="button" class="btn primary sm" style="margin-top:8px;" onclick="checkPOne('${it.id}')">核对答案</button>`;
+    }
+
+    let fb = "";
+    if (gr) {
+      const ansShow = it.type === "mcq" ? it.ans
+        : it.type === "multiblank" ? it.blanks.map(b => b.label + ": " + b.show).join(" ｜ ")
+        : it.show;
+      fb = `<div class="fb ${gr.fullOk ? 'ok' : 'bad'}">
+        <div class="fb-line"><strong>${gr.fullOk ? "答对了！" : "注意陷阱！"}</strong> 标准答案：<code>${esc(ansShow)}</code></div>
+        <div><strong>解析：</strong>${esc(it.exp)}</div>
+      </div>`;
+    }
+
+    return `<div class="card ${gr ? (gr.fullOk ? 'ok' : 'bad') : ''}">
+      <div class="meta-row">
+        <div class="tags"><span class="tag">${it.topic}</span><span class="tag neutral">第 ${i + 1} 题</span></div>
+        ${ck ? `<button type="button" class="flag-btn" onclick="resetPOne('${it.id}')">重做</button>` : ""}
+      </div>
+      <div class="q-text">${esc(it.q)}</div>
+      ${it.code ? `<pre><code>${esc(it.code)}</code></pre>` : ""}
+      ${body}
+      ${fb}
+    </div>`;
+  }).join("");
+}
+
+function setPTopic(t) { state.pTopic = t; save(); renderPractice(); }
+function pickPMcq(id, L) { state.pAns[id] = L; state.pChecked[id] = true; save(); renderPractice(); }
+function checkPOne(id) { state.pChecked[id] = true; save(); renderPractice(); }
+function resetPOne(id) { delete state.pAns[id]; delete state.pChecked[id]; save(); renderPractice(); }
+
+// ==================== PWA OFFLINE REGISTRATION ====================
+(function initPWA() {
+  const tip = document.getElementById("pwaTip");
+  const tipText = document.getElementById("pwaTipText");
+  const isStandalone = window.navigator.standalone === true ||
+    (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  if (isStandalone && tip) {
+    tip.classList.add("hidden");
+  }
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").then(() => {
+        return navigator.serviceWorker.ready;
+      }).then(() => {
+        if (tipText) {
+          tipText.textContent = "✅ 已离线缓存就绪！点 Safari 底部「分享 → 添加到主屏幕」，之后开飞行模式也能随时做题。";
+        }
+      }).catch(() => {
+        if (tip) tip.classList.add("hidden");
+      });
+    });
+  } else if (tip) {
+    tip.classList.add("hidden");
+  }
+})();
+// ==================== INIT ====================
+load();
+applyTheme();
+updateTimer();
+switchMode(state.mode);
+</script>
+</body>
+</html>
